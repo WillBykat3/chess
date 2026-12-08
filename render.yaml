@@ -1,0 +1,14 @@
+# Render Blueprint: Render reads this when you choose New > Blueprint and pick this repo.
+services:
+  - type: web
+    name: web-proxy
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: SITE_PASSWORD   # the password you type to use the site
+        sync: false
+      - key: PROXY_URL       # http://USERNAME:PASSWORD@HOST:PORT from Webshare
+        sync: false
