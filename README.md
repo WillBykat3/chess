@@ -60,6 +60,15 @@ SITE_PASSWORD='choose-a-password' PROXY_URL='http://USERNAME:PASSWORD@HOST:PORT'
 
 Then open http://localhost:3000.
 
+## about:blank tab
+
+The home page has an **Open in an about:blank tab** link. It opens a new tab whose address bar
+shows `about:blank` and loads the site inside it. Pages you visit there don't show up in the
+browser's history. Allow pop-ups for the site if nothing opens.
+
+It only changes what the address bar and history show. Network filters and monitoring software
+can still see the connection to this server. Reloading the tab empties it.
+
 ## What works and what doesn't
 
 Works well: most normal sites, such as news, Wikipedia, blogs, docs, search results and simple forms.

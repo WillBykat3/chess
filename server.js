@@ -182,7 +182,27 @@ const homePage = () =>
   page('Browse', `<h1>Where to?</h1>
 <form action="/__px/go"><input name="url" placeholder="Type a web address or search" autofocus autocomplete="off"><button>Go</button></form>
 <div class="links"><a href="/__px/go?url=https://en.wikipedia.org">Wikipedia</a><a href="/__px/go?url=https://news.ycombinator.com">Hacker News</a><a href="/__px/go?url=https://api.ipify.org">Check my IP</a></div>
-<p>${PROXY_URL ? 'Traffic goes through your proxy.' : 'Warning: no proxy set, pages load straight from the server.'} <a href="/__px/logout">Sign out</a></p>`);
+<p>${PROXY_URL ? 'Traffic goes through your proxy.' : 'Warning: no proxy set, pages load straight from the server.'} <a href="/__px/logout">Sign out</a></p>
+<p id="blankrow"><a href="#" id="blank">Open in an about:blank tab</a></p>
+<script>
+// Inside the about:blank tab there is no need for the link.
+try { if (window.parent !== window && window.parent.__PX_BLANK) document.getElementById('blankrow').remove(); } catch (e) {}
+var b = document.getElementById('blank');
+if (b) b.onclick = function (e) {
+  e.preventDefault();
+  var w = window.open('about:blank', '_blank');
+  if (!w) { alert('Your browser blocked the new tab. Allow pop-ups for this site and try again.'); return; }
+  w.__PX_BLANK = true;
+  var d = w.document;
+  d.body.style.margin = '0';
+  var f = d.createElement('iframe');
+  f.src = location.origin + '/';
+  f.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write; encrypted-media; picture-in-picture';
+  f.setAttribute('allowfullscreen', '');
+  f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0';
+  d.body.appendChild(f);
+};
+</script>`);
 
 function toTarget(input) {
   const s = (input || '').trim();

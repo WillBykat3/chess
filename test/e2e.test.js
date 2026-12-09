@@ -246,3 +246,38 @@ test('works in a real browser (links, JS fetch, cookies, forms, new images)', as
     await browser.close();
   }
 });
+
+test('opens the site inside an about:blank tab and browses there', async () => {
+  const require = createRequire(import.meta.url);
+  let chromium;
+  try {
+    ({ chromium } = require('playwright'));
+  } catch {
+    return;
+  }
+  const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    const base = `http://localhost:${appPort}`;
+    await page.goto(base + '/');
+    await page.fill('input[name=password]', SITE_PASSWORD);
+    await page.click('button');
+    await page.waitForURL(base + '/');
+    const [tab] = await Promise.all([ctx.waitForEvent('page'), page.click('#blank')]);
+    assert.equal(tab.url(), 'about:blank');
+    const frame = tab.frameLocator('iframe');
+    await frame.locator('input[name=url]').waitFor();
+    assert.equal(await frame.locator('#blankrow').count(), 0, 'no about:blank link inside the about:blank tab');
+    await frame.locator('input[name=url]').fill('http://site.test/');
+    await frame.locator('button').click();
+    await frame.locator('h1', { hasText: 'Hello from the fake site' }).waitFor();
+    await tab.waitForFunction(() => {
+      const d = document.querySelector('iframe').contentDocument;
+      return d && [...d.body.children].some((el) => el.shadowRoot === null && el.style.position === 'fixed');
+    });
+    assert.equal(tab.url(), 'about:blank', 'the tab address stays about:blank');
+  } finally {
+    await browser.close();
+  }
+});

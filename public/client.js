@@ -148,7 +148,9 @@
 
   // A small home button so you can always get back to the address bar.
   function addButton() {
-    if (window.top !== window || !document.body) return;
+    var inBlankTab = false;
+    try { inBlankTab = window.parent !== window && !!window.parent.__PX_BLANK; } catch (e) {}
+    if ((window.top !== window && !inBlankTab) || !document.body) return;
     var host = document.createElement('div');
     host.style.cssText = 'all:initial;position:fixed;left:10px;bottom:10px;z-index:2147483647';
     var root = host.attachShadow ? host.attachShadow({ mode: 'closed' }) : host;
